@@ -176,19 +176,19 @@ class AiProvider {
     apiKeyHint: 'sk-...',
   );
 
-  static const uberllm = AiProvider(
-    id: 'uberllm',
-    name: 'UberLLM',
-    description: 'One prepaid key for DeepSeek, Claude, Gemini and GPT models',
+  static const martllm = AiProvider(
+    id: 'martllm',
+    name: 'MartLLM',
+    description: 'One prepaid key for DeepSeek, Claude, Gemini and Qwen models',
     icon: Icons.hub,
     color: Color(0xFF0D9488),
-    baseUrl: 'https://api.uberllm.dev/v1',
+    baseUrl: 'https://api.martllm.com/v1',
     api: 'openai-completions',
     defaultModels: [
       'deepseek/deepseek-v4.1-flash',
       'anthropic/claude-sonnet-4.6',
       'google/gemini-3.5-flash',
-      'openai/gpt-5.4-mini',
+      'qwen/qwen3-coder',
     ],
     apiKeyHint: 'ull_...',
   );
@@ -232,7 +232,7 @@ class AiProvider {
     deepseek,
     xai,
     minimax,
-    uberllm,
+    martllm,
     ollama,
   ];
 }

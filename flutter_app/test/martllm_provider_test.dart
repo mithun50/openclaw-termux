@@ -103,17 +103,17 @@ process.stdout.write(written);
   });
 
   for (final proot in [false, true]) {
-    test('saves an UberLLM model through ${proot ? 'proot' : 'fallback'}',
+    test('saves an MartLLM model through ${proot ? 'proot' : 'fallback'}',
         () async {
       useProot = proot;
       await ProviderConfigService.saveProviderConfig(
-        provider: AiProvider.uberllm,
+        provider: AiProvider.martllm,
         apiKey: 'test-only',
         model: 'deepseek/deepseek-v4.1-flash',
       );
-      expect(written!['models']['providers']['uberllm'], {
+      expect(written!['models']['providers']['martllm'], {
         'apiKey': 'test-only',
-        'baseUrl': 'https://api.uberllm.dev/v1',
+        'baseUrl': 'https://api.martllm.com/v1',
         'api': 'openai-completions',
         'models': [
           {
@@ -124,7 +124,7 @@ process.stdout.write(written);
       });
       expect(
         written!['agents']['defaults']['model']['primary'],
-        'uberllm/deepseek/deepseek-v4.1-flash',
+        'martllm/deepseek/deepseek-v4.1-flash',
       );
       expect(prootWrites, proot ? 1 : 0);
       expect(directWrites, proot ? 0 : 1);
@@ -148,20 +148,20 @@ process.stdout.write(written);
     );
   });
 
-  test('removal clears an active custom UberLLM model', () async {
+  test('removal clears an active custom MartLLM model', () async {
     useProot = true;
     original['agents']['defaults']['model']['primary'] =
-        'uberllm/qwen/qwen3-coder';
-    original['models']['providers']['uberllm'] = {
+        'martllm/qwen/qwen3-coder';
+    original['models']['providers']['martllm'] = {
       'models': [
         {'id': 'qwen/qwen3-coder'},
       ],
     };
     await ProviderConfigService.removeProviderConfig(
-      provider: AiProvider.uberllm,
+      provider: AiProvider.martllm,
     );
     expect(prootWrites, 1);
-    expect(written!['models']['providers'].containsKey('uberllm'), isFalse);
+    expect(written!['models']['providers'].containsKey('martllm'), isFalse);
     expect(
       written!['agents']['defaults']['model'].containsKey('primary'),
       isFalse,
@@ -170,15 +170,15 @@ process.stdout.write(written);
 
   test('removal keeps another provider\'s active model', () async {
     useProot = true;
-    original['models']['providers']['uberllm'] = {
+    original['models']['providers']['martllm'] = {
       'models': [
         {'id': 'qwen/qwen3-coder'},
       ],
     };
     await ProviderConfigService.removeProviderConfig(
-      provider: AiProvider.uberllm,
+      provider: AiProvider.martllm,
     );
-    expect(written!['models']['providers'].containsKey('uberllm'), isFalse);
+    expect(written!['models']['providers'].containsKey('martllm'), isFalse);
     expect(
       written!['agents']['defaults']['model']['primary'],
       'previous-model',

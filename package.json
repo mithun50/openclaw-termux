@@ -1,6 +1,6 @@
 {
   "name": "openclaw-termux",
-  "version": "2026.10.20",
+  "version": "2026.11.28",
   "description": "OpenClaw AI Gateway for Android Termux with Bionic Bypass",
   "main": "lib/index.js",
   "type": "module",
