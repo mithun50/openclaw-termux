@@ -193,6 +193,24 @@ class AiProvider {
     apiKeyHint: 'ull_...',
   );
 
+  static const requesty = AiProvider(
+    id: 'requesty',
+    name: 'Requesty',
+    description: 'One key for Claude, GPT, Gemini and DeepSeek models',
+    icon: Icons.alt_route,
+    color: Color(0xFF2563EB),
+    baseUrl: 'https://router.requesty.ai/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'openai/gpt-4o-mini',
+      'anthropic/claude-sonnet-5-5',
+      'openai/gpt-5.4',
+      'google/gemini-3.5-flash',
+      'deepseek/deepseek-chat',
+    ],
+    apiKeyHint: 'rqsty-...',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -233,6 +251,7 @@ class AiProvider {
     xai,
     minimax,
     martllm,
+    requesty,
     ollama,
   ];
 }
