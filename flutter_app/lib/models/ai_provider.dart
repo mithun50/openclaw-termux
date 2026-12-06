@@ -17,6 +17,21 @@ class AiProvider {
 
   Iterable<String> get knownModels => [...defaultModels, ...legacyModels];
 
+  /// Prefixes of model references saved as `<provider id>/<model>`, used by
+  /// providers with an explicit api flavour.
+  static Iterable<String> get qualifiedRefPrefixes =>
+      all.where((p) => p.api != null).map((p) => '${p.id}/');
+
+  /// Whether the model reference [ref] belongs to this provider. A
+  /// provider-qualified reference belongs only to the provider it names, so
+  /// overlapping model IDs (e.g. `requesty/deepseek/deepseek-chat`) never
+  /// match another provider. Other references keep the known model match.
+  bool ownsModelRef(String ref) {
+    if (api != null && ref.startsWith('$id/')) return true;
+    if (qualifiedRefPrefixes.any(ref.startsWith)) return false;
+    return knownModels.any(ref.contains);
+  }
+
   /// Explicit OpenClaw provider API flavour (e.g. `ollama`). Written to
   /// `models.providers.<id>.api` when set; omitted otherwise.
   final String? api;
@@ -193,6 +208,24 @@ class AiProvider {
     apiKeyHint: 'ull_...',
   );
 
+  static const requesty = AiProvider(
+    id: 'requesty',
+    name: 'Requesty',
+    description: 'One key for Claude, GPT, Gemini and DeepSeek models',
+    icon: Icons.alt_route,
+    color: Color(0xFF2563EB),
+    baseUrl: 'https://router.requesty.ai/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'openai/gpt-4o-mini',
+      'anthropic/claude-sonnet-5-5',
+      'openai/gpt-5.4',
+      'google/gemini-3.5-flash',
+      'deepseek/deepseek-chat',
+    ],
+    apiKeyHint: 'rqsty-sk-...',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -233,6 +266,7 @@ class AiProvider {
     xai,
     minimax,
     martllm,
+    requesty,
     ollama,
   ];
 }
