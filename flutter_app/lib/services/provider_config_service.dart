@@ -202,6 +202,9 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
     // so a custom model is recognized by that prefix.
     final prefixJson =
         jsonEncode(provider.api != null ? '${provider.id}/' : null);
+    // A reference qualified by any provider prefix belongs to that provider
+    // only, so a known model ID inside it never matches (see ownsModelRef).
+    final qualifiedJson = jsonEncode(AiProvider.qualifiedRefPrefixes.toList());
 
     final script = '''
 const fs = require("fs");
@@ -213,9 +216,12 @@ if (c.models && c.models.providers) {
 }
 const known = $modelsJson;
 const prefix = $prefixJson;
+const qualified = $qualifiedJson;
 if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
-  if (cur && ((prefix && cur.startsWith(prefix)) || known.some(m => cur.includes(m)))) {
+  const owned = cur && ((prefix && cur.startsWith(prefix)) ||
+    (!qualified.some(q => cur.startsWith(q)) && known.some(m => cur.includes(m))));
+  if (owned) {
     delete c.agents.defaults.model.primary;
   }
 }

@@ -98,9 +98,11 @@ if (active != null &&
     final isConfigured = _providers.containsKey(provider.id);
     if (!isConfigured) return '';
     // Check if the active model belongs to this provider
-    if (_activeModel != null) {
-      final isActive = provider.knownModels.any((m) => _activeModel!.contains(m)) ||
-          _activeModel!.contains(provider.id);
+    final active = _activeModel;
+    if (active != null) {
+      final qualified = AiProvider.qualifiedRefPrefixes.any(active.startsWith);
+      final isActive = provider.ownsModelRef(active) ||
+          (!qualified && active.contains(provider.id));
       if (isActive) return 'Active';
     }
     return 'Configured';
