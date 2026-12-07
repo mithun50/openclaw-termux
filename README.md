@@ -82,7 +82,7 @@ OpenClaw brings the [OpenClaw](https://github.com/openclaw/openclaw) AI gateway 
 - **One-Tap Setup** - Downloads Ubuntu rootfs, Node.js 22, and OpenClaw automatically
 - **Built-in Terminal** - Full terminal emulator with extra keys toolbar, copy/paste, clickable URLs
 - **Gateway Controls** - Start/stop gateway with status indicator and health checks
-- **AI Providers** - Configure API keys and select models for 9 providers (Anthropic, OpenAI, Google Gemini, OpenRouter, NVIDIA NIM, DeepSeek, xAI, MiniMax, Ollama)
+- **AI Providers** - Configure API keys and select models for 11 providers (Anthropic, OpenAI, Google Gemini, OpenRouter, NVIDIA NIM, DeepSeek, xAI, MiniMax, MartLLM, AI/ML API, Ollama)
 - **SSH Remote Access** - Start/stop SSH server, set root password, view connection info with copyable commands
 - **Configure Menu** - Run `openclaw configure` in a built-in terminal to manage gateway settings
 - **Node Device Capabilities** - 9 capabilities (21 commands) exposed to AI via WebSocket node protocol
