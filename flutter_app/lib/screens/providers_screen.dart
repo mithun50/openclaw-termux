@@ -101,7 +101,10 @@ if (active != null &&
     if (_activeModel != null) {
       // A qualified reference belongs only to its prefix owner; substring
       // matching would also mark providers that suggest the same model IDs.
-      final owner = AiProvider.qualifiedOwner(_activeModel!);
+      // The saved config decides first, so a bare vendor-prefixed ID saved by
+      // OpenRouter is not taken for a qualified reference of another provider.
+      final owner = AiProvider.savedOwner(_activeModel!, _providers) ??
+          AiProvider.qualifiedOwner(_activeModel!);
       final isActive = owner != null
           ? owner.id == provider.id
           : provider.knownModels.any((m) => _activeModel!.contains(m)) ||

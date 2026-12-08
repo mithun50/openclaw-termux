@@ -253,6 +253,27 @@ class AiProvider {
     return null;
   }
 
+  /// The configured provider whose saved model produced [modelRef], or null
+  /// when none did. [providers] is `models.providers` from the config. This
+  /// tells a bare vendor-prefixed ID saved by e.g. OpenRouter
+  /// (`minimax/minimax-m2`) apart from a qualified MiniMax reference.
+  static AiProvider? savedOwner(
+    String modelRef,
+    Map<String, dynamic> providers,
+  ) {
+    for (final provider in all) {
+      final config = providers[provider.id];
+      if (config is! Map) continue;
+      for (final entry in (config['models'] as List?) ?? const []) {
+        if (entry is! Map || entry['id'] is! String) continue;
+        final id = entry['id'] as String;
+        final ref = provider.api != null ? '${provider.id}/$id' : id;
+        if (ref == modelRef) return provider;
+      }
+    }
+    return null;
+  }
+
   /// All available AI providers.
   static const all = [
     anthropic,

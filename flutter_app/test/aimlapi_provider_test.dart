@@ -236,4 +236,42 @@ process.stdout.write(written);
     expect(AiProvider.qualifiedOwner('openai/gpt-4o'), isNull);
     expect(AiProvider.qualifiedOwner('gpt-4o'), isNull);
   });
+
+  test('saved config tells a bare OpenRouter ref from a qualified one', () {
+    final providers = <String, dynamic>{
+      'openrouter': {
+        'models': [
+          {'id': 'minimax/minimax-m2'},
+        ],
+      },
+      'minimax': {
+        'models': [
+          {'id': 'MiniMax-M3'},
+        ],
+      },
+      'aimlapi': {
+        'models': [
+          {'id': 'deepseek/deepseek-v4.1-flash'},
+        ],
+      },
+    };
+    expect(
+      AiProvider.savedOwner('minimax/minimax-m2', providers),
+      AiProvider.openrouter,
+    );
+    expect(
+      AiProvider.savedOwner('minimax/MiniMax-M3', providers),
+      AiProvider.minimax,
+    );
+    expect(
+      AiProvider.savedOwner('aimlapi/deepseek/deepseek-v4.1-flash', providers),
+      AiProvider.aimlapi,
+    );
+    // The bare ID is not AI/ML API's reference, and unknown refs have no owner.
+    expect(
+      AiProvider.savedOwner('deepseek/deepseek-v4.1-flash', providers),
+      isNull,
+    );
+    expect(AiProvider.savedOwner('gpt-4o', providers), isNull);
+  });
 }
