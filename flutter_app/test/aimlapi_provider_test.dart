@@ -223,6 +223,46 @@ process.stdout.write(written);
     });
   }
 
+  test('removal keeps a bare model saved by OpenRouter', () async {
+    useProot = true;
+    original['agents']['defaults']['model']['primary'] =
+        'anthropic/claude-sonnet-4.6';
+    original['models']['providers']['openrouter'] = {
+      'models': [
+        {'id': 'anthropic/claude-sonnet-4.6'},
+      ],
+    };
+    original['models']['providers']['aimlapi'] = {
+      'models': [
+        {'id': 'anthropic/claude-sonnet-4.6'},
+      ],
+    };
+    await ProviderConfigService.removeProviderConfig(
+      provider: AiProvider.aimlapi,
+    );
+    expect(written!['models']['providers'].containsKey('aimlapi'), isFalse);
+    expect(
+      written!['agents']['defaults']['model']['primary'],
+      'anthropic/claude-sonnet-4.6',
+    );
+  });
+
+  test('a model saved by several providers has no unique saved owner', () {
+    final providers = <String, dynamic>{
+      'openrouter': {
+        'models': [
+          {'id': 'deepseek-ai/deepseek-r1'},
+        ],
+      },
+      'nvidia': {
+        'models': [
+          {'id': 'deepseek-ai/deepseek-r1'},
+        ],
+      },
+    };
+    expect(AiProvider.savedOwner('deepseek-ai/deepseek-r1', providers), isNull);
+  });
+
   test('qualified references belong only to their prefix owner', () {
     expect(
       AiProvider.qualifiedOwner('aimlapi/deepseek/deepseek-v4.1-flash'),

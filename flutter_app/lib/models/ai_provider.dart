@@ -254,13 +254,15 @@ class AiProvider {
   }
 
   /// The configured provider whose saved model produced [modelRef], or null
-  /// when none did. [providers] is `models.providers` from the config. This
-  /// tells a bare vendor-prefixed ID saved by e.g. OpenRouter
+  /// when none or several did (several bare entries can save the same ID, so
+  /// the owner is ambiguous). [providers] is `models.providers` from the
+  /// config. This tells a bare vendor-prefixed ID saved by e.g. OpenRouter
   /// (`minimax/minimax-m2`) apart from a qualified MiniMax reference.
   static AiProvider? savedOwner(
     String modelRef,
     Map<String, dynamic> providers,
   ) {
+    AiProvider? owner;
     for (final provider in all) {
       final config = providers[provider.id];
       if (config is! Map) continue;
@@ -270,10 +272,12 @@ class AiProvider {
         if (entry is! Map || entry['id'] is! String) continue;
         final id = entry['id'] as String;
         final ref = provider.api != null ? '${provider.id}/$id' : id;
-        if (ref == modelRef) return provider;
+        if (ref != modelRef) continue;
+        if (owner != null && owner != provider) return null;
+        owner = provider;
       }
     }
-    return null;
+    return owner;
   }
 
   /// All available AI providers.
