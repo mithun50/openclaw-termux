@@ -240,6 +240,19 @@ class AiProvider {
     apiKeyHint: 'leave blank for a local Ollama host',
   );
 
+  /// The provider that owns a `<provider id>/<model>` reference, or null for
+  /// a bare reference. Only providers with an explicit api flavour save
+  /// qualified references; several of them suggest the same vendor model IDs
+  /// (e.g. MartLLM and AI/ML API), so ownership must come from the prefix.
+  static AiProvider? qualifiedOwner(String modelRef) {
+    for (final provider in all) {
+      if (provider.api != null && modelRef.startsWith('${provider.id}/')) {
+        return provider;
+      }
+    }
+    return null;
+  }
+
   /// All available AI providers.
   static const all = [
     anthropic,

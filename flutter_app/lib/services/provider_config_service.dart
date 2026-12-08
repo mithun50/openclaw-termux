@@ -202,6 +202,12 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
     // so a custom model is recognized by that prefix.
     final prefixJson =
         jsonEncode(provider.api != null ? '${provider.id}/' : null);
+    // Another provider's qualified reference is never ours, even when it
+    // contains one of our model IDs (MartLLM and AI/ML API share some).
+    final otherPrefixesJson = jsonEncode([
+      for (final other in AiProvider.all)
+        if (other.api != null && other.id != provider.id) '${other.id}/',
+    ]);
 
     final script = '''
 const fs = require("fs");
@@ -213,9 +219,11 @@ if (c.models && c.models.providers) {
 }
 const known = $modelsJson;
 const prefix = $prefixJson;
+const otherPrefixes = $otherPrefixesJson;
 if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
-  if (cur && ((prefix && cur.startsWith(prefix)) || known.some(m => cur.includes(m)))) {
+  if (cur && ((prefix && cur.startsWith(prefix)) ||
+      (!otherPrefixes.some(o => cur.startsWith(o)) && known.some(m => cur.includes(m))))) {
     delete c.agents.defaults.model.primary;
   }
 }

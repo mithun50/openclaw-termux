@@ -201,4 +201,39 @@ process.stdout.write(written);
       'previous-model',
     );
   });
+
+  for (final pair in [
+    [AiProvider.aimlapi, 'martllm/deepseek/deepseek-v4.1-flash'],
+    [AiProvider.martllm, 'aimlapi/deepseek/deepseek-v4.1-flash'],
+  ]) {
+    final removed = pair[0] as AiProvider;
+    final primary = pair[1] as String;
+    test('removing ${removed.id} keeps the shared model active as $primary',
+        () async {
+      useProot = true;
+      original['agents']['defaults']['model']['primary'] = primary;
+      original['models']['providers'][removed.id] = {
+        'models': [
+          {'id': 'deepseek/deepseek-v4.1-flash'},
+        ],
+      };
+      await ProviderConfigService.removeProviderConfig(provider: removed);
+      expect(written!['models']['providers'].containsKey(removed.id), isFalse);
+      expect(written!['agents']['defaults']['model']['primary'], primary);
+    });
+  }
+
+  test('qualified references belong only to their prefix owner', () {
+    expect(
+      AiProvider.qualifiedOwner('aimlapi/deepseek/deepseek-v4.1-flash'),
+      AiProvider.aimlapi,
+    );
+    expect(
+      AiProvider.qualifiedOwner('martllm/deepseek/deepseek-v4.1-flash'),
+      AiProvider.martllm,
+    );
+    // Bare references (e.g. OpenRouter's vendor/model IDs) have no owner.
+    expect(AiProvider.qualifiedOwner('openai/gpt-4o'), isNull);
+    expect(AiProvider.qualifiedOwner('gpt-4o'), isNull);
+  });
 }

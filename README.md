@@ -304,7 +304,7 @@ flutter_app/lib/
 │   ├── node_frame.dart        # WebSocket frame model (req/res/event)
 │   ├── setup_state.dart       # Setup wizard progress
 │   ├── optional_package.dart  # Optional package metadata (Go, Homebrew)
-│   └── ai_provider.dart       # AI provider data model (9 providers)
+│   └── ai_provider.dart       # AI provider data model (11 providers)
 ├── providers/
 │   ├── gateway_provider.dart  # Gateway state management
 │   ├── node_provider.dart     # Node capabilities + permission management
