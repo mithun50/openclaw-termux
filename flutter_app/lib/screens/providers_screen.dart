@@ -99,8 +99,16 @@ if (active != null &&
     if (!isConfigured) return '';
     // Check if the active model belongs to this provider
     if (_activeModel != null) {
-      final isActive = provider.knownModels.any((m) => _activeModel!.contains(m)) ||
-          _activeModel!.contains(provider.id);
+      // A qualified reference belongs only to its prefix owner; substring
+      // matching would also mark providers that suggest the same model IDs.
+      // The saved config decides first, so a bare vendor-prefixed ID saved by
+      // OpenRouter is not taken for a qualified reference of another provider.
+      final owner = AiProvider.savedOwner(_activeModel!, _providers) ??
+          AiProvider.qualifiedOwner(_activeModel!);
+      final isActive = owner != null
+          ? owner.id == provider.id
+          : provider.knownModels.any((m) => _activeModel!.contains(m)) ||
+              _activeModel!.contains(provider.id);
       if (isActive) return 'Active';
     }
     return 'Configured';
