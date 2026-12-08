@@ -274,4 +274,24 @@ process.stdout.write(written);
     );
     expect(AiProvider.savedOwner('gpt-4o', providers), isNull);
   });
+
+  test('saved config with a non-list models value is skipped', () {
+    final providers = <String, dynamic>{
+      'openrouter': {'models': 'minimax/minimax-m2'},
+      'minimax': {
+        'models': {'id': 'MiniMax-M3'},
+      },
+      'aimlapi': {
+        'models': [
+          {'id': 'deepseek/deepseek-v4.1-flash'},
+        ],
+      },
+    };
+    expect(AiProvider.savedOwner('minimax/minimax-m2', providers), isNull);
+    expect(AiProvider.savedOwner('minimax/MiniMax-M3', providers), isNull);
+    expect(
+      AiProvider.savedOwner('aimlapi/deepseek/deepseek-v4.1-flash', providers),
+      AiProvider.aimlapi,
+    );
+  });
 }

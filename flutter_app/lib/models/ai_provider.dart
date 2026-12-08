@@ -264,7 +264,9 @@ class AiProvider {
     for (final provider in all) {
       final config = providers[provider.id];
       if (config is! Map) continue;
-      for (final entry in (config['models'] as List?) ?? const []) {
+      final models = config['models'];
+      if (models is! List) continue;
+      for (final entry in models) {
         if (entry is! Map || entry['id'] is! String) continue;
         final id = entry['id'] as String;
         final ref = provider.api != null ? '${provider.id}/$id' : id;
