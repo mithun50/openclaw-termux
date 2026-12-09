@@ -127,9 +127,10 @@ process.stdout.write(written);
     expect(written!['gateway'], original['gateway']);
   }
 
-  test('ordinary MiniMax choices prefer Flash and retain M3 only', () {
+  test('ordinary MiniMax choices include M4 and keep the Flash default', () {
     expect(AiProvider.minimax.defaultModels, [
       'MiniMax-M3.1-Flash',
+      'MiniMax-M4',
       'MiniMax-M3',
     ]);
   });
@@ -155,6 +156,37 @@ process.stdout.write(written);
       written!['models']['providers']['custom'],
       original['models']['providers']['custom'],
     );
+  });
+
+  testWidgets('a third-party M4 model belongs only to its configured provider',
+      (tester) async {
+    const primary = 'vendor/MiniMax-M4';
+    original['agents']['defaults']['model']['primary'] = primary;
+    original['models']['providers']['minimax'] = {
+      'models': [{'id': 'MiniMax-M4'}],
+    };
+    original['models']['providers']['openrouter'] = {
+      'models': [{'id': primary}],
+    };
+    await tester.pumpWidget(const MaterialApp(home: ProvidersScreen()));
+    await tester.pumpAndSettle();
+    for (final entry in {'OpenRouter': 'Active', 'MiniMax': 'Configured'}.entries) {
+      await tester.scrollUntilVisible(find.text(entry.key), 200);
+      await tester.pumpAndSettle();
+      final card = find.ancestor(of: find.text(entry.key), matching: find.byType(Card));
+      expect(find.descendant(of: card, matching: find.text(entry.value)), findsOneWidget);
+    }
+  });
+
+  test('removing MiniMax preserves another provider’s M4 model', () async {
+    useProot = true;
+    original['agents']['defaults']['model']['primary'] = 'vendor/MiniMax-M4';
+    original['models']['providers']['minimax'] = {
+      'models': [{'id': 'MiniMax-M4'}],
+    };
+    await ProviderConfigService.removeProviderConfig(provider: AiProvider.minimax);
+    expect(written!['models']['providers'].containsKey('minimax'), isFalse);
+    expect(written!['agents']['defaults']['model']['primary'], 'vendor/MiniMax-M4');
   });
 
   testWidgets('saved legacy configuration is still marked active', (
@@ -208,6 +240,7 @@ process.stdout.write(written);
   for (final proot in [false, true]) {
     for (final model in [
       'MiniMax-M3.1-Flash',
+      'MiniMax-M4',
       'MiniMax-M3',
       'MiniMax-M2.7',
       "custom-model's-id",
@@ -231,6 +264,7 @@ process.stdout.write(written);
 
   for (final existing in [
     null,
+    'MiniMax-M4',
     'MiniMax-M3',
     'MiniMax-M2.7',
     'custom-model',
@@ -258,7 +292,7 @@ process.stdout.write(written);
       );
       expect(
         dropdown.initialValue,
-        existing == null || existing == 'MiniMax-M3'
+        existing == null || AiProvider.minimax.defaultModels.contains(existing)
             ? existing ?? 'MiniMax-M3.1-Flash'
             : '__custom__',
       );

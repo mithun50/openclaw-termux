@@ -170,6 +170,7 @@ class AiProvider {
     api: 'openai-completions',
     defaultModels: [
       'MiniMax-M3.1-Flash',
+      'MiniMax-M4',
       'MiniMax-M3',
     ],
     legacyModels: ['MiniMax-M2.7'],

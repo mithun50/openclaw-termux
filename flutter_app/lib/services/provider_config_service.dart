@@ -208,6 +208,7 @@ const fs = require("fs");
 const p = "$_configPath";
 let c = {};
 try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch {}
+const savedModels = c.models?.providers?.[$providerIdJson]?.models ?? [];
 if (c.models && c.models.providers) {
   delete c.models.providers[$providerIdJson];
 }
@@ -215,7 +216,8 @@ const known = $modelsJson;
 const prefix = $prefixJson;
 if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
-  if (cur && ((prefix && cur.startsWith(prefix)) || known.some(m => cur.includes(m)))) {
+  if (typeof cur === "string" && (known.includes(cur) ||
+      (prefix ? cur.startsWith(prefix) : savedModels.some(m => m.id === cur)))) {
     delete c.agents.defaults.model.primary;
   }
 }
