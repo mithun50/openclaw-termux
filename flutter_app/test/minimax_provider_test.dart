@@ -158,6 +158,37 @@ process.stdout.write(written);
     );
   });
 
+  testWidgets('a third-party M4 model belongs only to its configured provider',
+      (tester) async {
+    const primary = 'vendor/MiniMax-M4';
+    original['agents']['defaults']['model']['primary'] = primary;
+    original['models']['providers']['minimax'] = {
+      'models': [{'id': 'MiniMax-M4'}],
+    };
+    original['models']['providers']['openrouter'] = {
+      'models': [{'id': primary}],
+    };
+    await tester.pumpWidget(const MaterialApp(home: ProvidersScreen()));
+    await tester.pumpAndSettle();
+    for (final entry in {'OpenRouter': 'Active', 'MiniMax': 'Configured'}.entries) {
+      await tester.scrollUntilVisible(find.text(entry.key), 200);
+      await tester.pumpAndSettle();
+      final card = find.ancestor(of: find.text(entry.key), matching: find.byType(Card));
+      expect(find.descendant(of: card, matching: find.text(entry.value)), findsOneWidget);
+    }
+  });
+
+  test('removing MiniMax preserves another provider’s M4 model', () async {
+    useProot = true;
+    original['agents']['defaults']['model']['primary'] = 'vendor/MiniMax-M4';
+    original['models']['providers']['minimax'] = {
+      'models': [{'id': 'MiniMax-M4'}],
+    };
+    await ProviderConfigService.removeProviderConfig(provider: AiProvider.minimax);
+    expect(written!['models']['providers'].containsKey('minimax'), isFalse);
+    expect(written!['agents']['defaults']['model']['primary'], 'vendor/MiniMax-M4');
+  });
+
   testWidgets('saved legacy configuration is still marked active', (
     tester,
   ) async {

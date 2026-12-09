@@ -97,11 +97,15 @@ if (active != null &&
   String _statusLabel(AiProvider provider) {
     final isConfigured = _providers.containsKey(provider.id);
     if (!isConfigured) return '';
-    // Check if the active model belongs to this provider
-    if (_activeModel != null) {
-      final isActive = provider.knownModels.any((m) => _activeModel!.contains(m)) ||
-          _activeModel!.contains(provider.id);
-      if (isActive) return 'Active';
+    final active = _activeModel;
+    if (active != null) {
+      final config = _providers[provider.id] as Map<String, dynamic>?;
+      final savedModels = config?['models'] as List? ?? const [];
+      final matchesActive = provider.knownModels.contains(active) ||
+          (provider.api != null
+              ? active.startsWith('${provider.id}/')
+              : savedModels.any((entry) => entry is Map && entry['id'] == active));
+      if (matchesActive) return 'Active';
     }
     return 'Configured';
   }
