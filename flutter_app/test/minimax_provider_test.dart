@@ -127,9 +127,10 @@ process.stdout.write(written);
     expect(written!['gateway'], original['gateway']);
   }
 
-  test('ordinary MiniMax choices prefer Flash and retain M3 only', () {
+  test('ordinary MiniMax choices include M4 and keep the Flash default', () {
     expect(AiProvider.minimax.defaultModels, [
       'MiniMax-M3.1-Flash',
+      'MiniMax-M4',
       'MiniMax-M3',
     ]);
   });
@@ -208,6 +209,7 @@ process.stdout.write(written);
   for (final proot in [false, true]) {
     for (final model in [
       'MiniMax-M3.1-Flash',
+      'MiniMax-M4',
       'MiniMax-M3',
       'MiniMax-M2.7',
       "custom-model's-id",
@@ -231,6 +233,7 @@ process.stdout.write(written);
 
   for (final existing in [
     null,
+    'MiniMax-M4',
     'MiniMax-M3',
     'MiniMax-M2.7',
     'custom-model',
@@ -258,7 +261,7 @@ process.stdout.write(written);
       );
       expect(
         dropdown.initialValue,
-        existing == null || existing == 'MiniMax-M3'
+        existing == null || AiProvider.minimax.defaultModels.contains(existing)
             ? existing ?? 'MiniMax-M3.1-Flash'
             : '__custom__',
       );
