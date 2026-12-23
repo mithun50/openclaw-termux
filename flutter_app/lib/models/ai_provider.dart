@@ -193,6 +193,24 @@ class AiProvider {
     apiKeyHint: 'ull_...',
   );
 
+  static const aimlapi = AiProvider(
+    id: 'aimlapi',
+    name: 'AI/ML API',
+    description:
+        'One OpenAI-compatible key for GPT, Claude, Gemini and DeepSeek',
+    icon: Icons.layers,
+    color: Color(0xFF2563EB),
+    baseUrl: 'https://api.aimlapi.com/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'deepseek/deepseek-v4.1-flash',
+      'anthropic/claude-sonnet-4.6',
+      'google/gemini-3.5-flash',
+      'openai/gpt-5.4-mini',
+    ],
+    apiKeyHint: 'your AI/ML API key',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -222,6 +240,46 @@ class AiProvider {
     apiKeyHint: 'leave blank for a local Ollama host',
   );
 
+  /// The provider that owns a `<provider id>/<model>` reference, or null for
+  /// a bare reference. Only providers with an explicit api flavour save
+  /// qualified references; several of them suggest the same vendor model IDs
+  /// (e.g. MartLLM and AI/ML API), so ownership must come from the prefix.
+  static AiProvider? qualifiedOwner(String modelRef) {
+    for (final provider in all) {
+      if (provider.api != null && modelRef.startsWith('${provider.id}/')) {
+        return provider;
+      }
+    }
+    return null;
+  }
+
+  /// The configured provider whose saved model produced [modelRef], or null
+  /// when none or several did (several bare entries can save the same ID, so
+  /// the owner is ambiguous). [providers] is `models.providers` from the
+  /// config. This tells a bare vendor-prefixed ID saved by e.g. OpenRouter
+  /// (`minimax/minimax-m2`) apart from a qualified MiniMax reference.
+  static AiProvider? savedOwner(
+    String modelRef,
+    Map<String, dynamic> providers,
+  ) {
+    AiProvider? owner;
+    for (final provider in all) {
+      final config = providers[provider.id];
+      if (config is! Map) continue;
+      final models = config['models'];
+      if (models is! List) continue;
+      for (final entry in models) {
+        if (entry is! Map || entry['id'] is! String) continue;
+        final id = entry['id'] as String;
+        final ref = provider.api != null ? '${provider.id}/$id' : id;
+        if (ref != modelRef) continue;
+        if (owner != null && owner != provider) return null;
+        owner = provider;
+      }
+    }
+    return owner;
+  }
+
   /// All available AI providers.
   static const all = [
     anthropic,
@@ -233,6 +291,7 @@ class AiProvider {
     xai,
     minimax,
     martllm,
+    aimlapi,
     ollama,
   ];
 }
