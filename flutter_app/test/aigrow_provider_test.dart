@@ -126,6 +126,16 @@ process.stdout.write(written);
         written!['agents']['defaults']['model']['primary'],
         'aigrow/claude-haiku-5.5',
       );
+      // The rest of the user's configuration survives the save.
+      expect(
+        written!['models']['providers']['custom'],
+        original['models']['providers']['custom'],
+      );
+      expect(
+        written!['agents']['defaults']['model']['fallbacks'],
+        ['backup-model'],
+      );
+      expect(written!['gateway'], original['gateway']);
       expect(prootWrites, proot ? 1 : 0);
       expect(directWrites, proot ? 0 : 1);
     });
@@ -151,20 +161,39 @@ process.stdout.write(written);
     );
   });
 
-  test('removal keeps another provider\'s active model', () async {
-    useProot = true;
-    original['models']['providers']['aigrow'] = {
-      'models': [
-        {'id': 'kimi-k3.1-pro'},
-      ],
-    };
-    await ProviderConfigService.removeProviderConfig(
-      provider: AiProvider.aigrow,
+  // OpenRouter saves bare references, AI/ML API qualified ones. Both contain an
+  // AIGROW model ID here, so only the ownership checks keep them.
+  for (final (provider, model, active) in [
+    ('openrouter', 'anthropic/claude-haiku-5.5', 'anthropic/claude-haiku-5.5'),
+    ('aimlapi', 'claude-haiku-5.5', 'aimlapi/claude-haiku-5.5'),
+  ]) {
+    test('removal keeps the active model of $provider', () async {
+      useProot = true;
+      original['agents']['defaults']['model']['primary'] = active;
+      original['models']['providers'][provider] = {
+        'models': [
+          {'id': model},
+        ],
+      };
+      original['models']['providers']['aigrow'] = {
+        'models': [
+          {'id': 'claude-haiku-5.5'},
+        ],
+      };
+      await ProviderConfigService.removeProviderConfig(
+        provider: AiProvider.aigrow,
+      );
+      expect(written!['models']['providers'].containsKey('aigrow'), isFalse);
+      expect(written!['models']['providers'].containsKey(provider), isTrue);
+      expect(written!['agents']['defaults']['model']['primary'], active);
+    });
+  }
+
+  test('removal fails without writing when proot is unavailable', () async {
+    await expectLater(
+      ProviderConfigService.removeProviderConfig(provider: AiProvider.aigrow),
+      throwsA(isA<PlatformException>()),
     );
-    expect(written!['models']['providers'].containsKey('aigrow'), isFalse);
-    expect(
-      written!['agents']['defaults']['model']['primary'],
-      'previous-model',
-    );
+    expect(written, isNull);
   });
 }

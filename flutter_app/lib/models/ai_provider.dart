@@ -216,7 +216,7 @@ class AiProvider {
     name: 'AIGROW',
     description: 'One OpenAI-compatible key for Claude, GPT, Gemini and Grok',
     icon: Icons.api,
-    color: Color(0xFF111827),
+    color: Color(0xFFC026D3),
     baseUrl: 'https://aigrow.gg/v1',
     api: 'openai-completions',
     defaultModels: [
