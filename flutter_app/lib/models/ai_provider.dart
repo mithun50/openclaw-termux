@@ -211,6 +211,23 @@ class AiProvider {
     apiKeyHint: 'your AI/ML API key',
   );
 
+  static const aigrow = AiProvider(
+    id: 'aigrow',
+    name: 'AIGROW',
+    description: 'One OpenAI-compatible key for Claude, GPT, Gemini and Grok',
+    icon: Icons.api,
+    color: Color(0xFF111827),
+    baseUrl: 'https://aigrow.gg/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'claude-haiku-5.5',
+      'claude-sonnet-5.6',
+      'gpt-6.1-sol',
+      'gemini-3.8-flash',
+    ],
+    apiKeyHint: 'your AIGROW API key',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -292,6 +309,7 @@ class AiProvider {
     minimax,
     martllm,
     aimlapi,
+    aigrow,
     ollama,
   ];
 }
