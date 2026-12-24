@@ -36,7 +36,7 @@ void main() {
         expect(provider.requiresApiKey, isTrue, reason: provider.id);
         expect(
             provider.api,
-            const {'minimax', 'martllm', 'aimlapi'}.contains(provider.id)
+            const {'minimax', 'martllm', 'aimlapi', 'aigrow'}.contains(provider.id)
                 ? 'openai-completions'
                 : null,
             reason: provider.id);
