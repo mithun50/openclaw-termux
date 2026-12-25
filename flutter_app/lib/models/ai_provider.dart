@@ -179,14 +179,14 @@ class AiProvider {
   static const martllm = AiProvider(
     id: 'martllm',
     name: 'MartLLM',
-    description: 'One prepaid key for DeepSeek, Claude, Gemini and Qwen models',
+    description: 'One prepaid key for DeepSeek, GLM, Gemini and Qwen models',
     icon: Icons.hub,
     color: Color(0xFF0D9488),
     baseUrl: 'https://api.martllm.com/v1',
     api: 'openai-completions',
     defaultModels: [
       'deepseek/deepseek-v4.1-flash',
-      'anthropic/claude-sonnet-4.6',
+      'z-ai/glm-5.4',
       'google/gemini-3.5-flash',
       'qwen/qwen3-coder',
     ],
