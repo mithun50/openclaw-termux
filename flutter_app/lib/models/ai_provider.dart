@@ -211,6 +211,23 @@ class AiProvider {
     apiKeyHint: 'your AI/ML API key',
   );
 
+  static const flatkey = AiProvider(
+    id: 'flatkey',
+    name: 'Flatkey',
+    description: 'One prepaid key for DeepSeek, GLM, Kimi and Qwen models',
+    icon: Icons.vpn_key,
+    color: Color(0xFF6D28D9),
+    baseUrl: 'https://router.flatkey.ai/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'deepseek-v4-1-flash-1214',
+      'glm-5.4',
+      'kimi-k3',
+      'qwen3.8-max',
+    ],
+    apiKeyHint: 'sk-...',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -292,6 +309,7 @@ class AiProvider {
     minimax,
     martllm,
     aimlapi,
+    flatkey,
     ollama,
   ];
 }
