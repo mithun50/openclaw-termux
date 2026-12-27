@@ -90,6 +90,8 @@ class ProviderConfigService {
     final modelRefJson = jsonEncode(modelRef);
     final apiJson = provider.api != null ? jsonEncode(provider.api) : null;
     final timeoutJson = provider.timeoutSeconds?.toString();
+    final headersJson =
+        provider.headers != null ? jsonEncode(provider.headers) : null;
 
     // Build the provider object with the model as an object containing `id`,
     // not a bare string. OpenClaw expects: models: [{ id: "model-name" }].
@@ -104,7 +106,7 @@ if (!c.models.providers) c.models.providers = {};
 c.models.providers[$providerIdJson] = {
   apiKey: $apiKeyJson,
   baseUrl: $baseUrlJson,
-${apiJson != null ? '  api: $apiJson,\n' : ''}${timeoutJson != null ? '  timeoutSeconds: $timeoutJson,\n' : ''}  models: [{ id: $modelJson, name: $modelJson }]
+${apiJson != null ? '  api: $apiJson,\n' : ''}${timeoutJson != null ? '  timeoutSeconds: $timeoutJson,\n' : ''}${headersJson != null ? '  headers: $headersJson,\n' : ''}  models: [{ id: $modelJson, name: $modelJson }]
 };
 if (!c.agents) c.agents = {};
 if (!c.agents.defaults) c.agents.defaults = {};
@@ -172,6 +174,7 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
       if (provider.api != null) 'api': provider.api,
       if (provider.timeoutSeconds != null)
         'timeoutSeconds': provider.timeoutSeconds,
+      if (provider.headers != null) 'headers': provider.headers,
       'models': [{'id': model, 'name': model}],
     };
 
