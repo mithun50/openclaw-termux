@@ -33,6 +33,10 @@ class AiProvider {
   /// Optional per-provider request budget, for slow local models.
   final int? timeoutSeconds;
 
+  /// Extra HTTP headers OpenClaw sends to this provider only. Written to
+  /// `models.providers.<id>.headers` when set; omitted otherwise.
+  final Map<String, String>? headers;
+
   const AiProvider({
     required this.id,
     required this.name,
@@ -48,6 +52,7 @@ class AiProvider {
     this.defaultApiKey,
     this.editableBaseUrl = false,
     this.timeoutSeconds,
+    this.headers,
   });
 
   static const anthropic = AiProvider(
@@ -211,6 +216,24 @@ class AiProvider {
     apiKeyHint: 'your AI/ML API key',
   );
 
+  static const trustedrouter = AiProvider(
+    id: 'trustedrouter',
+    name: 'TrustedRouter',
+    description: 'Encrypted gateway for Claude, GPT, Gemini and open models',
+    icon: Icons.verified_user,
+    color: Color(0xFF059669),
+    baseUrl: 'https://api.trustedrouter.com/v1',
+    api: 'openai-completions',
+    headers: {'X-Title': 'OpenClaw Termux'},
+    defaultModels: [
+      'deepseek/deepseek-v4-flash',
+      'anthropic/claude-sonnet-5.5',
+      'google/gemini-3.8-flash',
+      'openai/gpt-6.1-terra',
+    ],
+    apiKeyHint: 'sk-tr-...',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -292,6 +315,7 @@ class AiProvider {
     minimax,
     martllm,
     aimlapi,
+    trustedrouter,
     ollama,
   ];
 }
