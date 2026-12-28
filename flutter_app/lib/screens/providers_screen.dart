@@ -107,7 +107,7 @@ if (active != null &&
           AiProvider.qualifiedOwner(_activeModel!);
       final isActive = owner != null
           ? owner.id == provider.id
-          : provider.knownModels.any((m) => _activeModel!.contains(m)) ||
+          : provider.matchesKnownModel(_activeModel!) ||
               _activeModel!.contains(provider.id);
       if (isActive) return 'Active';
     }

@@ -199,7 +199,8 @@ fs.writeFileSync(p, JSON.stringify(c, null, 2));
     // the active model if it matches one of them.
     final modelsJson = jsonEncode(provider.knownModels.toList());
     // Providers with an explicit api flavour save `<id>/<model>` references,
-    // so a custom model is recognized by that prefix.
+    // so a custom model is recognized by that prefix, and a known model behind
+    // any other prefix is not ours (see AiProvider.matchesKnownModel).
     final prefixJson =
         jsonEncode(provider.api != null ? '${provider.id}/' : null);
     // Another provider's qualified reference is never ours, even when it
@@ -240,7 +241,7 @@ if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
   if (cur && ((prefix && cur.startsWith(prefix)) ||
       (!otherPrefixes.some(o => cur.startsWith(o)) && !savedByOther(cur) &&
-       known.some(m => cur.includes(m))))) {
+       known.some(m => prefix ? cur.startsWith(m) : cur.includes(m))))) {
     delete c.agents.defaults.model.primary;
   }
 }

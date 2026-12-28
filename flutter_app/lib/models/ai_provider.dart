@@ -211,6 +211,23 @@ class AiProvider {
     apiKeyHint: 'your AI/ML API key',
   );
 
+  static const flatkey = AiProvider(
+    id: 'flatkey',
+    name: 'Flatkey',
+    description: 'One prepaid key for DeepSeek, GLM, Kimi and Qwen models',
+    icon: Icons.vpn_key,
+    color: Color(0xFF6D28D9),
+    baseUrl: 'https://router.flatkey.ai/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'deepseek-v4-1-flash-1214',
+      'glm-5.4',
+      'kimi-k3',
+      'qwen3.8-max',
+    ],
+    apiKeyHint: 'sk-...',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -239,6 +256,15 @@ class AiProvider {
     ],
     apiKeyHint: 'leave blank for a local Ollama host',
   );
+
+  /// Whether an active [modelRef] that no provider's prefix or saved config
+  /// claims is one of this provider's models. Providers with an explicit api
+  /// flavour save `<provider id>/<model>`, so a known ID behind any other
+  /// qualifier (e.g. `moonshot/kimi-k3`) is never theirs, even when this app
+  /// does not list that provider.
+  bool matchesKnownModel(String modelRef) => knownModels.any(
+        (m) => api != null ? modelRef.startsWith(m) : modelRef.contains(m),
+      );
 
   /// The provider that owns a `<provider id>/<model>` reference, or null for
   /// a bare reference. Only providers with an explicit api flavour save
@@ -292,6 +318,7 @@ class AiProvider {
     minimax,
     martllm,
     aimlapi,
+    flatkey,
     ollama,
   ];
 }
