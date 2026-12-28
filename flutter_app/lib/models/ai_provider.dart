@@ -257,6 +257,15 @@ class AiProvider {
     apiKeyHint: 'leave blank for a local Ollama host',
   );
 
+  /// Whether an active [modelRef] that no provider's prefix or saved config
+  /// claims is one of this provider's models. Providers with an explicit api
+  /// flavour save `<provider id>/<model>`, so a known ID behind any other
+  /// qualifier (e.g. `moonshot/kimi-k3`) is never theirs, even when this app
+  /// does not list that provider.
+  bool matchesKnownModel(String modelRef) => knownModels.any(
+        (m) => api != null ? modelRef.startsWith(m) : modelRef.contains(m),
+      );
+
   /// The provider that owns a `<provider id>/<model>` reference, or null for
   /// a bare reference. Only providers with an explicit api flavour save
   /// qualified references; several of them suggest the same vendor model IDs

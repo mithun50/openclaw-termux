@@ -180,6 +180,40 @@ process.stdout.write(written);
     });
   }
 
+  // Entries this app does not list, such as a hand-written `moonshot` one, own
+  // their references too.
+  test('removal keeps the model of a provider the app does not list', () async {
+    useProot = true;
+    original['agents']['defaults']['model']['primary'] = 'moonshot/kimi-k3';
+    for (final id in ['moonshot', 'flatkey']) {
+      original['models']['providers'][id] = {
+        'models': [
+          {'id': 'kimi-k3'},
+        ],
+      };
+    }
+    await ProviderConfigService.removeProviderConfig(
+      provider: AiProvider.flatkey,
+    );
+    expect(written!['models']['providers'].containsKey('flatkey'), isFalse);
+    expect(written!['models']['providers'].containsKey('moonshot'), isTrue);
+    expect(
+      written!['agents']['defaults']['model']['primary'],
+      'moonshot/kimi-k3',
+    );
+  });
+
+  test('a Flatkey model ID behind another qualifier is not a Flatkey model',
+      () {
+    expect(AiProvider.flatkey.matchesKnownModel('moonshot/kimi-k3'), isFalse);
+    expect(AiProvider.flatkey.matchesKnownModel('kimi-k3'), isTrue);
+    // Providers without an explicit api flavour keep matching anywhere.
+    expect(
+      AiProvider.openai.matchesKnownModel('openrouter/openai/gpt-4o'),
+      isTrue,
+    );
+  });
+
   test('a saved Flatkey reference belongs to Flatkey only', () {
     final providers = <String, dynamic>{
       'openrouter': {
