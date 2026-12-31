@@ -240,7 +240,7 @@ const savedByOther = (cur) => {
 // the ID of a provider the user added by hand.
 const isHandAdded = (cur) => prefix && Object.keys(
   (c.models && c.models.providers) || {}
-).some(id => !(id in otherSaved) && cur.startsWith(id + "/"));
+).some(id => !Object.hasOwn(otherSaved, id) && cur.startsWith(id + "/"));
 if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
   if (cur && ((prefix && cur.startsWith(prefix)) ||
