@@ -236,10 +236,16 @@ const savedByOther = (cur) => {
       m && typeof m.id === "string" && otherSaved[id] + m.id === cur);
   });
 };
+// A provider that saves qualified references never owns one that starts with
+// the ID of a provider the user added by hand.
+const isHandAdded = (cur) => prefix && Object.keys(
+  (c.models && c.models.providers) || {}
+).some(id => !Object.hasOwn(otherSaved, id) && cur.startsWith(id + "/"));
 if (c.agents && c.agents.defaults && c.agents.defaults.model) {
   const cur = c.agents.defaults.model.primary;
   if (cur && ((prefix && cur.startsWith(prefix)) ||
       (!otherPrefixes.some(o => cur.startsWith(o)) && !savedByOther(cur) &&
+       !isHandAdded(cur) &&
        known.some(m => cur.includes(m))))) {
     delete c.agents.defaults.model.primary;
   }

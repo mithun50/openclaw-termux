@@ -211,6 +211,22 @@ class AiProvider {
     apiKeyHint: 'your AI/ML API key',
   );
 
+  static const aiapiNetwork = AiProvider(
+    id: 'aiapi-network',
+    name: 'AI API',
+    description: 'aiapi.network: one prepaid key for models from several labs',
+    icon: Icons.vpn_key,
+    color: Color(0xFF4F46E5),
+    baseUrl: 'https://api.aiapi.network/v1',
+    api: 'openai-completions',
+    defaultModels: [
+      'deepseek-v4.1-flash',
+      'glm-5.3-flash',
+      'gpt-6.1-terra',
+    ],
+    apiKeyHint: 'aiapi_...',
+  );
+
   /// Local/self-hosted Ollama.
   ///
   /// OpenClaw talks to Ollama's **native** API (`/api/chat`), so the base URL
@@ -292,6 +308,7 @@ class AiProvider {
     minimax,
     martllm,
     aimlapi,
+    aiapiNetwork,
     ollama,
   ];
 }
