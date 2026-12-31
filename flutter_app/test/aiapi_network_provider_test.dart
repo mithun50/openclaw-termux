@@ -179,4 +179,24 @@ process.stdout.write(written);
       isFalse,
     );
   });
+
+  test('removal keeps a hand-added provider\'s active model', () async {
+    useProot = true;
+    original['agents']['defaults']['model']['primary'] =
+        'custom/deepseek-v4.1-flash';
+    original['models']['providers']['aiapi-network'] = {
+      'models': [
+        {'id': 'deepseek-v4.1-flash'},
+      ],
+    };
+    await ProviderConfigService.removeProviderConfig(
+      provider: AiProvider.aiapiNetwork,
+    );
+    expect(
+        written!['models']['providers'].containsKey('aiapi-network'), isFalse);
+    expect(
+      written!['agents']['defaults']['model']['primary'],
+      'custom/deepseek-v4.1-flash',
+    );
+  });
 }

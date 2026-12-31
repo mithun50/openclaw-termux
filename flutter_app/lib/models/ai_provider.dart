@@ -213,8 +213,8 @@ class AiProvider {
 
   static const aiapiNetwork = AiProvider(
     id: 'aiapi-network',
-    name: 'AI API (aiapi.network)',
-    description: 'One prepaid key for models from several labs',
+    name: 'AI API',
+    description: 'aiapi.network: one prepaid key for models from several labs',
     icon: Icons.vpn_key,
     color: Color(0xFF4F46E5),
     baseUrl: 'https://api.aiapi.network/v1',
